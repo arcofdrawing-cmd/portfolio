@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArcOfDrawing</title>
+<title>Paintings — ArcOfDrawing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond&display=swap" rel="stylesheet">
 <style>
@@ -17,6 +17,8 @@
   }
   header { padding: 2.5rem 1rem 1rem; }
   .site-name { font-size: 1.6rem; }
+
+  /* Hamburger menu */
   #menu-btn {
     background: none; border: 0; cursor: pointer;
     padding: 1rem; margin-top: 1rem;
@@ -31,6 +33,7 @@
     display: block; padding: .5rem;
     color: #222; text-decoration: none; font-size: 1.3rem;
   }
+
   h1 {
     font-weight: 400;
     font-size: clamp(2.4rem, 8vw, 4rem);
@@ -38,6 +41,8 @@
     margin: 4rem auto;
     max-width: 14ch;
   }
+
+  /* Gallery: one image per row, centered */
   main { max-width: 900px; margin: 0 auto; padding: 0 1rem 6rem; }
   main img {
     display: block;
@@ -55,20 +60,16 @@
     <span></span><span></span>
   </button>
   <nav id="menu">
-    <a href="/">Home</a>
-    <a href="/penandink">Pen and Ink</a>
-    <a href="/painting">Traditional Painting</a>
-    <a href="/digital">Digital Art</a>
-    <a href="/novels">Novel Illustrations</a>
-    <a href="/contact">Contact</a>
+    <a href="/">Pen and Ink</a>
+    <a href="/painting">Paintings</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
   </nav>
 </header>
 
-<h1>Traditional Painting</h1>
+<h1>Paintings</h1>
 
-<main>
-  <!-- Add your images here, e.g. <img src="images/painting1.jpg" alt="..."> -->
-</main>
+<main id="gallery"></main>
 
 <script>
   const btn = document.getElementById("menu-btn");
@@ -77,6 +78,22 @@
     const open = menu.classList.toggle("open");
     btn.setAttribute("aria-expanded", open);
   });
+
+  fetch("https://api.github.com/repos/arcofdrawing-cmd/portfolio/contents/public/images/painting")
+    .then(r => r.json())
+    .then(files => {
+      if (!Array.isArray(files)) return;
+      const gallery = document.getElementById("gallery");
+      files
+        .filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f.name))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
+        .forEach(f => {
+          const img = document.createElement("img");
+          img.src = "/images/painting/" + encodeURIComponent(f.name);
+          img.alt = f.name.replace(/\.[^.]+$/, "");
+          gallery.appendChild(img);
+        });
+    });
 </script>
 </body>
 </html>
